@@ -1,4 +1,6 @@
-import { Router } from "express";
+import { Router } from 'express';
+import { menuAdmin } from '../modules/menus/menu.routes.js';
 export const adminRouter = Router();
-// Deny access until authentication and authorization are implemented.
-adminRouter.use((_req,res)=>{res.status(503).json({message:"Admin API not enabled"});});
+// Temporary local development access only. Replace with authentication before deployment.
+adminRouter.use((req,res,next)=>{if(process.env.NODE_ENV==='production'||process.env.ENABLE_LOCAL_ADMIN!=='true'||!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress??'')){res.status(403).json({message:'Local admin access disabled'});return;}next();});
+adminRouter.use('/menus',menuAdmin);

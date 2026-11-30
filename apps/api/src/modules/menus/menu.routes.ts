@@ -1,0 +1,14 @@
+import { Router, type RequestHandler } from 'express';
+import mongoose from 'mongoose';
+import { Menu } from './menu.model.js';
+import { validateMenu } from './menu.validation.js';
+export const menuAdmin = Router();
+export const menuPublic = Router();
+const ready: RequestHandler = (_req,res,next)=>{if(mongoose.connection.readyState!==1){res.status(503).json({message:'MongoDB is not connected'});return;}next();};
+const list: RequestHandler = async (_req,res)=>{res.json({data:await Menu.find().sort({createdAt:1,_id:1}).select('-__v -createdAt -updatedAt').lean()});};
+menuPublic.get('/',ready,list);
+menuAdmin.use(ready);
+menuAdmin.get('/',list);
+menuAdmin.post('/',async(req,res)=>{let data;try{data=validateMenu(req.body)}catch(e){res.status(400).json({message:(e as Error).message});return;}res.status(201).json({data:await Menu.create(data)});});
+menuAdmin.put('/:id',async(req,res)=>{if(!mongoose.isValidObjectId(req.params.id)){res.status(400).json({message:'Invalid menu ID'});return;}let data;try{data=validateMenu(req.body)}catch(e){res.status(400).json({message:(e as Error).message});return;}const updated=await Menu.findByIdAndUpdate(req.params.id,data,{new:true,runValidators:true});if(!updated){res.status(404).json({message:'Menu not found'});return;}res.json({data:updated});});
+menuAdmin.delete('/:id',async(req,res)=>{if(!mongoose.isValidObjectId(req.params.id)){res.status(400).json({message:'Invalid menu ID'});return;}const deleted=await Menu.findByIdAndDelete(req.params.id);if(!deleted){res.status(404).json({message:'Menu not found'});return;}res.status(204).end();});

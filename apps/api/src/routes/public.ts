@@ -1,3 +1,4 @@
-import { Router } from "express";
+import { Router } from 'express';
+import { menuPublic } from '../modules/menus/menu.routes.js';
 export const publicRouter = Router();
-// Add published website content endpoints after content mapping.
+publicRouter.use('/menus',menuPublic);

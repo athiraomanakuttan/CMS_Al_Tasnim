@@ -12,3 +12,5 @@ app.use("/api/v1/public",publicRouter);
 app.use("/api/v1/admin",adminRouter);
 app.use("/docs",swaggerUi.serve,swaggerUi.setup(publicSpec));
 app.use((_req,res)=>{res.status(404).json({message:"Not found"});});
+
+app.use((err: unknown,_req: express.Request,res: express.Response,_next: express.NextFunction)=>{console.error(err);res.status(500).json({message:"Server error"});});
