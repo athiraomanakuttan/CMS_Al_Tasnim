@@ -1,0 +1,1 @@
+export const publicSpec = { openapi: "3.0.3", info: { title: "Al Tasnim Website API", version: "0.1.0", description: "Public frontend endpoints only. Content contracts will be added after frontend analysis." }, servers: [{url: "/api/v1/public"}], paths: {} };

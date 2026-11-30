@@ -1,0 +1,19 @@
+{
+  "name": "al-tasnim-cms",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n cms,api \"npm run dev -w @al-tasnim/cms\" \"npm run dev -w @al-tasnim/api\"",
+    "build": "npm run build --workspaces",
+    "dev:cms": "npm run dev -w @al-tasnim/cms",
+    "dev:api": "npm run dev -w @al-tasnim/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
