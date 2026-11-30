@@ -1,2 +1,1 @@
-# Contact
-Reserved for model, service, controller, validation and route files after content mapping.
+Contact page content: four independently saved sections. Admin GET /contact and PUT /contact/:key (under /api/v1/admin); shared image upload POST /home/upload. Public GET /api/v1/public/contact. No enquiry submission endpoint in this module.

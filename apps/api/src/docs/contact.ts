@@ -1,0 +1,5 @@
+const str={type:'string'},image={type:'string',format:'uri'};
+const object=(properties:Record<string,unknown>)=>({type:'object',properties,required:Object.keys(properties)});
+const nullable=(s:ReturnType<typeof object>)=>({...s,nullable:true});
+export const contactSchema=object({banner:nullable(object({image,heading:str})),getInTouch:nullable(object({heading:str,image,companyName:str,location:str,email:str,website:str,contactNumber:str})),enquiry:nullable(object({heading:str,subHeading:str,location:str,telephone:str,email:str,website:str})),whatWeCanHelpWith:object({items:{type:'array',items:object({label:str})}})});
+export const contactPaths={'/contact':{get:{summary:'Get all four contact page sections',description:'Unsaved single sections are null. Help options are returned in editor order, with an empty items array when none exist. Image URLs are absolute. Contact details are plain text.',responses:{'200':{description:'Success',content:{'application/json':{schema:object({data:contactSchema}),example:{data:{banner:null,getInTouch:null,enquiry:null,whatWeCanHelpWith:{items:[{label:'General enquiry'}]}}}}}},'500':{description:'Server error'}}}}};

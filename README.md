@@ -29,3 +29,9 @@ Public endpoints (Swagger `/docs`):
 - `GET /api/v1/public/home/latest-news?limit=3` — news array only.
 
 Limit is optional, integer 1–500, defaults to all entries. News ordered by date descending, newest added first for ties. Dates use YYYY-MM-DD. Other sections preserve editor order. Public image URLs are absolute. Internal admin routes and image upload are not included in public Swagger. No actual homepage data seeded because source content not supplied.
+
+## Contact page management (v4)
+
+Open `/contact`. Four independently saved sections: Banner (image, heading), Get in touch (heading, image, company name, location, email, website, contact number), Enquiry (heading, subheading, location, telephone, email, website), and What we can help with (repeatable labels, up to 500). Contact details are plain text, including phone numbers, to preserve formatting. All listed fields are required; the option list may be empty. The shared image uploader and section editor are also used by Home. No actual contact data is seeded.
+
+`GET /api/v1/public/contact` returns all four sections. Unsaved single sections are null; help options default to `{ "items": [] }`. Options retain editor order and image URLs are absolute. Public Swagger includes only the GET endpoint. This manages enquiry page content, not visitor enquiry submissions or email delivery.
