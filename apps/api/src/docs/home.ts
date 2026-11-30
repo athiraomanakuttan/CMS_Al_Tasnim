@@ -1,0 +1,12 @@
+const str={type:'string'},image={type:'string',format:'uri'},date={type:'string',format:'date'};
+const object=(properties:Record<string,unknown>)=>({type:'object',properties,required:Object.keys(properties)});
+const array=(items:unknown)=>({type:'array',items});
+const link=object({name:str,url:str});
+const pair=object({heading:str,description:str});
+const news=object({image,date,heading:str,description:str,link});
+const nullable=(schema:ReturnType<typeof object>)=>({...schema,nullable:true});
+export const homeSchema=object({banners:nullable(object({items:array(object({title:str,image,link1:link,link2:link}))})),about:nullable(object({heading:str,images:{...array(image),minItems:3,maxItems:3},description:str})),exploration:nullable(object({items:array(pair)})),whatWeHave:nullable(object({items:array(pair)})),strength:nullable(object({heading:str,description:str,image,years:{type:'integer',minimum:0},yearsDescription:str})),groupFigures:nullable(object({image,items:array(object({title:str,description:str})),description:str})),latestNews:object({items:array(news)})});
+const limit={name:'limit',in:'query',required:false,description:'Maximum news entries returned. Omit for all news. Sorted by publication date descending, most recently added first for equal dates.',schema:{type:'integer',minimum:1,maximum:500}};
+const response=(schema:unknown,example:unknown)=>({'200':{description:'Success',content:{'application/json':{schema:object({data:schema}),example:{data:example}}}},'400':{description:'Invalid limit'},'500':{description:'Server error'}});
+const sampleNews={image:'http://localhost:4000/uploads/example.jpg',date:'2026-11-30',heading:'News title',description:'News description',link:{name:'Read more',url:'/news/example'}};
+export const homePaths={'/home':{get:{summary:'Get all seven homepage sections',description:'Unsaved sections are null. Latest news is sorted by date descending; limit affects news only. Image URLs are absolute.',parameters:[limit],responses:response(homeSchema,{banners:null,about:null,exploration:null,whatWeHave:null,strength:null,groupFigures:null,latestNews:{items:[sampleNews]}})}},'/home/latest-news':{get:{summary:'Get latest homepage news',parameters:[limit],responses:response(array(news),[sampleNews])}}};

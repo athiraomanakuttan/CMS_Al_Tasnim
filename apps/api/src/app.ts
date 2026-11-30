@@ -1,3 +1,4 @@
+import { uploadDir } from "./modules/home/home.routes.js";
 import express from "express";
 import cors from "cors";
 import swaggerUi from "swagger-ui-express";
@@ -6,6 +7,7 @@ import { publicRouter } from "./routes/public.js";
 import { adminRouter } from "./routes/admin.js";
 export const app = express();
 app.use(cors({origin:[process.env.CMS_ORIGIN ?? "http://localhost:5173",process.env.PUBLIC_SITE_ORIGIN ?? "http://localhost:3000"]}));
+app.use("/uploads",express.static(uploadDir,{setHeaders:res=>res.setHeader("X-Content-Type-Options","nosniff")}));
 app.use(express.json({limit:"1mb"}));
 app.get("/health",(_req,res)=>{res.json({status:"ok"});});
 app.use("/api/v1/public",publicRouter);

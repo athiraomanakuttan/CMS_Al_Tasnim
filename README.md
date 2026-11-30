@@ -18,3 +18,14 @@ Admin routes are explicitly opt-in, loopback-only development routes; disabled i
 
 ## Git
 Local repository initialized on main. To connect an empty remote: `git remote add origin <repository-url>` then `git push -u origin main`.
+
+## Homepage management (v3)
+
+Open `/home` in CMS. Each of the seven sections saves independently to MongoDB; repeatable items are added/edited/deleted within the section and changes take effect on Save section. All specified fields are required; repeatable lists may be empty. Two banner links are required. Group Figures uses one shared image and one common description. Uploaded PNG/JPEG/WebP/GIF images (max 10 MB) are stored on disk. Set `UPLOAD_DIR` to persistent storage and `PUBLIC_MEDIA_BASE_URL` to the public API origin in deployment; back up both MongoDB and the upload directory. Unused uploads are not automatically removed. Authentication is still local development only.
+
+Public endpoints (Swagger `/docs`):
+- `GET /api/v1/public/home` — all seven sections; unsaved sections null, latestNews.items empty if no news.
+- `GET /api/v1/public/home?limit=3` — same response, only latest three news items.
+- `GET /api/v1/public/home/latest-news?limit=3` — news array only.
+
+Limit is optional, integer 1–500, defaults to all entries. News ordered by date descending, newest added first for ties. Dates use YYYY-MM-DD. Other sections preserve editor order. Public image URLs are absolute. Internal admin routes and image upload are not included in public Swagger. No actual homepage data seeded because source content not supplied.

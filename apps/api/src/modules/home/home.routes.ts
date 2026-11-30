@@ -1,0 +1,26 @@
+import { Router, raw } from 'express';
+import mongoose from 'mongoose';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { resolve } from 'node:path';
+export const uploadDir=resolve(process.env.UPLOAD_DIR||'uploads');
+const schema=new mongoose.Schema({key:{type:String,required:true,unique:true},content:{type:mongoose.Schema.Types.Mixed,required:true}},{timestamps:true});
+const HomeSection=mongoose.model('HomeSection',schema);
+type Field='text'|'image'|'url'|'number'|'date'|'link';
+type Shape={ [key:string]:Field|Shape|[Shape]|['image'] };
+const link:Shape={name:'text',url:'url'};
+const pair:Shape={heading:'text',description:'text'};
+const shapes:Record<string,Shape>={banners:{items:[{title:'text',image:'image',link1:link,link2:link}]},about:{heading:'text',images:['image'],description:'text'},exploration:{items:[pair]},whatWeHave:{items:[pair]},strength:{...pair,image:'image',years:'number',yearsDescription:'text'},groupFigures:{image:'image',items:[{title:'text',description:'text'}],description:'text'},latestNews:{items:[{image:'image',date:'date',heading:'text',description:'text',link}]}};
+function check(value:unknown, shape:Shape, path=''):Record<string,unknown>{if(!value||typeof value!=='object'||Array.isArray(value))throw Error(path+' must be an object');const v=value as Record<string,unknown>,out:Record<string,unknown>={};for(const [k,f] of Object.entries(shape)){const x=v[k],p=path?path+'.'+k:k;if(Array.isArray(f)){if(!Array.isArray(x)||x.length>500)throw Error(p+' must be an array (maximum 500)');if(f[0]==='image'){if(x.length!==3)throw Error(p+' requires exactly three images');out[k]=x.map((a,i)=>scalar(a,'image',p+'.'+i));}else out[k]=x.map((a,i)=>check(a,f[0] as Shape,p+'.'+i));}else if(typeof f==='object')out[k]=check(x,f,p);else out[k]=scalar(x,f,p);}return out;}
+function scalar(x:unknown,f:Field,p:string){if(f==='number'){if(typeof x!=='number'||!Number.isSafeInteger(x)||x<0)throw Error(p+' must be a non-negative integer');return x;}if(typeof x!=='string'||!x.trim()||x.length>20000)throw Error(p+' is required (maximum 20000 characters)');const s=x.trim();if(f==='url'&&!(/^(\/(?![\/\\])[^\s]*|https?:\/\/[^\s]+|#[\w-]+)$/i.test(s)))throw Error(p+' must be a valid link');if(f==='image'&&!/^\/uploads\/[a-f0-9-]+\.(png|jpg|webp|gif)$/.test(s))throw Error(p+' requires an uploaded image');if(f==='date'&&(!/^\d{4}-\d{2}-\d{2}$/.test(s)||Number.isNaN(Date.parse(s))||new Date(s).toISOString().slice(0,10)!==s))throw Error(p+' must be a valid date');return s;}
+export const homeAdmin=Router(),homePublic=Router();
+const keys=Object.keys(shapes);
+async function load(){const rows=await HomeSection.find({key:{$in:keys}}).lean();return Object.fromEntries(keys.map(k=>[k,rows.find(r=>r.key===k)?.content??null]));}
+function limitOf(x:unknown){if(x===undefined)return undefined;if(typeof x!=='string'||!/^\d+$/.test(x)||!Number.isSafeInteger(Number(x))||Number(x)<1||Number(x)>500)throw Error('limit must be an integer from 1 to 500');return Number(x);}
+function news(content:any,limit?:number){const items=[...(content?.items??[])].reverse().sort((a,b)=>b.date.localeCompare(a.date));return limit===undefined?items:items.slice(0,limit);}
+function media(v:any):any{if(typeof v==='string'&&v.startsWith('/uploads/'))return (process.env.PUBLIC_MEDIA_BASE_URL||`http://localhost:${process.env.PORT||4000}`).replace(/\/$/,'')+v;if(Array.isArray(v))return v.map(media);if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,media(x)]));return v;}
+homeAdmin.get('/',async(_req,res)=>{res.json({data:await load()});});
+homeAdmin.put('/:key',async(req,res)=>{const key=req.params.key;if(!keys.includes(key)){res.status(404).json({message:'Unknown section'});return;}let content;try{content=check(req.body,shapes[key]);}catch(e){res.status(400).json({message:(e as Error).message});return;}await HomeSection.findOneAndUpdate({key},{$set:{content}},{upsert:true,new:true});res.json({data:content});});
+homeAdmin.post('/upload',raw({type:'application/octet-stream',limit:'10mb'}),async(req,res)=>{const b=req.body;if(!Buffer.isBuffer(b)){res.status(400).json({message:'Expected image bytes'});return;}let ext='';if(b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))ext='png';else if(b[0]===255&&b[1]===216&&b[2]===255)ext='jpg';else if(b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP')ext='webp';else if(['GIF87a','GIF89a'].includes(b.toString('ascii',0,6)))ext='gif';if(!ext){res.status(400).json({message:'Use PNG, JPEG, WebP or GIF'});return;}await mkdir(uploadDir,{recursive:true});const name=randomUUID()+'.'+ext;await writeFile(resolve(uploadDir,name),b,{flag:'wx'});res.status(201).json({data:{url:'/uploads/'+name}});});
+homePublic.get('/',async(req,res)=>{let limit;try{limit=limitOf(req.query.limit)}catch(e){res.status(400).json({message:(e as Error).message});return;}const data=await load();data.latestNews={items:news(data.latestNews,limit)};res.json({data:media(data)});});
+homePublic.get('/latest-news',async(req,res)=>{let limit;try{limit=limitOf(req.query.limit)}catch(e){res.status(400).json({message:(e as Error).message});return;}const row=await HomeSection.findOne({key:'latestNews'}).lean();res.json({data:media(news(row?.content,limit))});});
