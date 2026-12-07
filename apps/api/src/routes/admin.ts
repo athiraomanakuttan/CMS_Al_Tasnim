@@ -1,3 +1,4 @@
+import { serviceAdmin } from '../modules/service/service.routes.js';
 import { contactAdmin } from '../modules/contact/contact.routes.js';
 import { homeAdmin } from '../modules/home/home.routes.js';
 import { Router } from 'express';
@@ -9,3 +10,4 @@ adminRouter.use('/menus',menuAdmin);
 adminRouter.use('/home',homeAdmin);
 
 adminRouter.use('/contact',contactAdmin);
+adminRouter.use('/services',serviceAdmin);

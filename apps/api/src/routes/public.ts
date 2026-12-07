@@ -1,3 +1,4 @@
+import { servicePublic } from '../modules/service/service.routes.js';
 import { contactPublic } from '../modules/contact/contact.routes.js';
 import { homePublic } from '../modules/home/home.routes.js';
 import { Router } from 'express';
@@ -7,3 +8,4 @@ publicRouter.use('/menus',menuPublic);
 publicRouter.use('/home',homePublic);
 
 publicRouter.use('/contact',contactPublic);
+publicRouter.use('/services',servicePublic);
