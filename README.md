@@ -38,3 +38,9 @@ Open `/contact`. Four independently saved sections: Banner (image, heading), Get
 
 ## V5 — Al Tasnim Services
 Four independent editors at `/services/service-1` through `/services/service-4`. Each has What We Do and Our Capabilities sections, saved independently. Numbered cards are sorted ascending in public responses; ties and additional cards preserve editor order. All fields are required; numbers are non-negative integers. Existing limits and image upload implementation are reused (500 entries/group, 10 MB/image, 1 MB JSON request). Public endpoint: `GET /api/v1/public/services/{slug}`. Swagger: `/docs`. The favicon uses the existing logo symbol; desktop sidebar and main content scroll independently. No migration of existing content is needed.
+
+## V6 — News and image validation
+
+News is a separate CMS page with Hero and repeatable News sections. Public GET `/api/v1/public/news` returns `{data:{hero,news:{items}}}`; articles are newest first, with `date` formatted as `Dec 13, 2006` and `dateISO` for machine use. Dates are stored as ISO calendar dates. News descriptions accept up to 100,000 characters per item, subject to the existing 1 MB total JSON request limit. Home latest news remains independent to preserve its existing link fields and API contract.
+
+All image fields use the shared editor and upload endpoint. The existing 10 MiB per-image cap is enforced in the browser and on the server; oversized requests return HTTP 413 with a JSON error. Empty files and unsupported image types are rejected. Existing media are not altered.

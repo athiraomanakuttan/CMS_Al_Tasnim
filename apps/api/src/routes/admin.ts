@@ -1,3 +1,4 @@
+import {newsAdmin} from '../modules/news/news.routes.js';
 import { serviceAdmin } from '../modules/service/service.routes.js';
 import { contactAdmin } from '../modules/contact/contact.routes.js';
 import { homeAdmin } from '../modules/home/home.routes.js';
@@ -11,3 +12,5 @@ adminRouter.use('/home',homeAdmin);
 
 adminRouter.use('/contact',contactAdmin);
 adminRouter.use('/services',serviceAdmin);
+
+adminRouter.use('/news',newsAdmin);

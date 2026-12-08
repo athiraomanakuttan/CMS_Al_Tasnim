@@ -1,3 +1,4 @@
+import {IMAGE_SIZE_ERROR} from "./utils/image-limits.js";
 import { uploadDir } from "./modules/home/home.routes.js";
 import express from "express";
 import cors from "cors";
@@ -15,4 +16,4 @@ app.use("/api/v1/admin",adminRouter);
 app.use("/docs",swaggerUi.serve,swaggerUi.setup(publicSpec));
 app.use((_req,res)=>{res.status(404).json({message:"Not found"});});
 
-app.use((err: unknown,_req: express.Request,res: express.Response,_next: express.NextFunction)=>{console.error(err);res.status(500).json({message:"Server error"});});
+app.use((err: unknown,_req: express.Request,res: express.Response,_next: express.NextFunction)=>{if((err as {type?:string})?.type==='entity.too.large'){res.status(413).json({message:_req.path.endsWith('/home/upload')?IMAGE_SIZE_ERROR:'Request body exceeds the 1 MB limit'});return;}console.error(err);res.status(500).json({message:"Server error"});});
