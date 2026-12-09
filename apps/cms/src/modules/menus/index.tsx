@@ -1,10 +1,11 @@
+import {adminFetch} from '../../services/admin-fetch';
 import {useEffect,useState,type FormEvent} from 'react';
 type Child={name:string;url:string};
 type Draft={name:string;description:string;url:string;type:'single'|'submenu';submenus:Child[]};
 type Menu=Draft&{_id:string};
 const empty=():Draft=>({name:'',description:'',url:'',type:'single',submenus:[]});
 const base=(import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api/v1')+'/admin/menus';
-async function api(path='',options?:RequestInit){const r=await fetch(base+path,{...options,headers:{'Content-Type':'application/json'}});if(r.status===204)return null;const body=await r.json();if(!r.ok)throw new Error(body.message||'Request failed');return body.data;}
+async function api(path='',options?:RequestInit){const r=await adminFetch(base+path,{...options,headers:{'Content-Type':'application/json'}});if(r.status===204)return null;const body=await r.json();if(!r.ok)throw new Error(body.message||'Request failed');return body.data;}
 export default function Menus(){
 const [items,setItems]=useState<Menu[]>([]),[draft,setDraft]=useState<Draft>(empty),[editing,setEditing]=useState<string|null>(null),[open,setOpen]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[formError,setFormError]=useState('');
 async function load(){setLoading(true);setError('');try{setItems(await api())}catch(e){setError((e as Error).message)}finally{setLoading(false)}}

@@ -1,0 +1,3 @@
+export const adminBase=(import.meta.env.VITE_API_BASE_URL||'http://localhost:4000/api/v1')+'/admin';
+export async function adminFetch(url:string,options?:RequestInit,notify=true){const response=await fetch(url,{...options,credentials:'include'});if(response.status===401&&notify)window.dispatchEvent(new Event('admin-session-expired'));return response;}
+export async function authRequest(path:string,body?:object,method='POST'){const r=await adminFetch(adminBase+'/auth'+path,{method,headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})},false);if(r.status===204)return null;const result=await r.json();if(!r.ok)throw Error(result.message||'Request failed');return result;}

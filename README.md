@@ -3,7 +3,7 @@
 Single Git repository with npm workspaces for CMS and API. Existing public React site remains separate.
 
 ## Local development
-Requires Node.js 22.12+, npm, and a running MongoDB instance. From root: `npm install`. Copy `apps/api/.env.example` to `apps/api/.env` and `apps/cms/.env.example` to `apps/cms/.env`. Set `MONGODB_URI=mongodb://127.0.0.1:27017/al_tasnim_cms` (or your own connection string) and `ENABLE_LOCAL_ADMIN=true` in the API env. Run `npm run dev`.
+Requires Node.js 22.12+, npm, and a running MongoDB instance. From root: `npm install`. Copy `apps/api/.env.example` to `apps/api/.env` and `apps/cms/.env.example` to `apps/cms/.env`. Set `MONGODB_URI=mongodb://127.0.0.1:27017/al_tasnim_cms` (or your own connection string) and set `ADMIN_INITIAL_PASSWORD` to the agreed initial password in the API env (quote it if it contains `#`). Run `npm run dev`.
 
 - CMS: http://localhost:5173/menus
 - API health: http://localhost:4000/health
@@ -14,14 +14,14 @@ Requires Node.js 22.12+, npm, and a running MongoDB instance. From root: `npm in
 Create, edit, delete parent menus and edit/add/remove children in the parent editor. Single links require a URL; dropdown parent URLs are optional. Child names and URLs are required. URLs accept root-relative paths, fragment anchors or HTTP(S) URLs. Menus are returned in creation order, submenus in editor order. All saved content is immediately public. No example records are seeded.
 
 ## Security and status
-Admin routes are explicitly opt-in, loopback-only development routes; disabled in production. The API binds to loopback when local admin mode is enabled. Authentication/authorization must be implemented before deployment. Other CMS modules remain placeholders. Dependency installation and full build/browser/database testing were unavailable in the packaging environment; syntax transpilation and standalone validation checks were performed.
+Admin routes require an authenticated single-admin session (V8). Public APIs remain unauthenticated. Dependency installation and full build/browser/database testing were unavailable in the packaging environment; syntax transpilation and standalone validation checks were performed.
 
 ## Git
 Local repository initialized on main. To connect an empty remote: `git remote add origin <repository-url>` then `git push -u origin main`.
 
 ## Homepage management (v3)
 
-Open `/home` in CMS. Each of the seven sections saves independently to MongoDB; repeatable items are added/edited/deleted within the section and changes take effect on Save section. All specified fields are required; repeatable lists may be empty. Two banner links are required. Group Figures uses one shared image and one common description. Uploaded PNG/JPEG/WebP/GIF images (max 10 MB) are stored on disk. Set `UPLOAD_DIR` to persistent storage and `PUBLIC_MEDIA_BASE_URL` to the public API origin in deployment; back up both MongoDB and the upload directory. Unused uploads are not automatically removed. Authentication is still local development only.
+Open `/home` in CMS. Each of the seven sections saves independently to MongoDB; repeatable items are added/edited/deleted within the section and changes take effect on Save section. All specified fields are required; repeatable lists may be empty. Two banner links are required. Group Figures uses one shared image and one common description. Uploaded PNG/JPEG/WebP/GIF images (max 10 MB) are stored on disk. Set `UPLOAD_DIR` to persistent storage and `PUBLIC_MEDIA_BASE_URL` to the public API origin in deployment; back up both MongoDB and the upload directory. Unused uploads are not automatically removed. Authentication is now provided by V8.
 
 Public endpoints (Swagger `/docs`):
 - `GET /api/v1/public/home` — all seven sections; unsaved sections null, latestNews.items empty if no news.
@@ -46,4 +46,9 @@ News is a separate CMS page with Hero and repeatable News sections. Public GET `
 All image fields use the shared editor and upload endpoint. The existing 10 MiB per-image cap is enforced in the browser and on the server; oversized requests return HTTP 413 with a JSON error. Empty files and unsupported image types are rejected. Existing media are not altered.
 
 ### V7 — Footer
-The Footer sidebar module has four independent editors: Logo & Description, Link Sections (repeatable groups with nested links), Social Media (heading and repeatable name/icon/URL), and Copyright. Uses the existing shared upload validation (10 MB, PNG/JPEG/WebP/GIF), section save, and local-only admin middleware. Public GET `/api/v1/public/footer` is documented in Swagger. No existing content migration or website frontend changes are required. Enter actual footer link destinations and upload logo/icons through CMS; examples are not seeded.
+The Footer sidebar module has four independent editors: Logo & Description, Link Sections (repeatable groups with nested links), Social Media (heading and repeatable name/icon/URL), and Copyright. Uses the existing shared upload validation (10 MB, PNG/JPEG/WebP/GIF), section save, and authenticated admin middleware. Public GET `/api/v1/public/footer` is documented in Swagger. No existing content migration or website frontend changes are required. Enter actual footer link destinations and upload logo/icons through CMS; examples are not seeded.
+
+## V8 — Single administrator authentication
+Username: `altasnimAdmin`. On first startup only, set `ADMIN_INITIAL_PASSWORD` to the agreed initial password in `apps/api/.env` (use double quotes for passwords containing `#`). The password is salted and hashed using Node scrypt, persisted in MongoDB, and never stored in source. Once the account exists, remove the bootstrap variable; changing it does not override the database password. There is no registration or user management. Change password requires the current password and matching new password (12–128 characters); success invalidates the session and requires login again. Sign out revokes the session. Only one active session is supported; a new login invalidates the previous one. Sessions expire after eight hours. Login and password changes have in-process global attempt throttling (10 attempts per 15 minutes; resets on restart).
+
+All `/api/v1/admin/*` content routes and uploads require authentication. Auth endpoints are excluded from public Swagger. Cookies are HttpOnly and SameSite=Strict, Secure in production; CMS and API must be deployed on the same site (e.g. sibling HTTPS subdomains), and `CMS_ORIGIN` must exactly match the CMS origin. Local development uses localhost on both ports; do not mix localhost and 127.0.0.1 in browser URLs. Set `NODE_ENV=production`, `HOST=0.0.0.0` behind HTTPS in production. For multiple API instances use a shared rate limiter. A forgotten-password recovery flow is not exposed publicly; use a controlled database maintenance procedure if needed.
