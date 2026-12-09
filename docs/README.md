@@ -21,3 +21,6 @@ News entries are sorted newest first; same-date entries appear newest-added firs
 ```
 
 Example URLs are illustrative. Link groups, nested links and social items retain saved order. Images use absolute public URLs. Unsaved branding, socialMedia and copyright return null; linkGroups returns `{ "items": [] }`. Use the same shared footer component on every React page. See Swagger for the complete schema.
+
+## V9 — Submenu cards
+Each submenu now accepts optional `description` and `image` fields in addition to required `name` and `url`. Use the existing authenticated image uploader (10 MiB maximum; PNG, JPEG, WebP, GIF). Existing records remain valid; no migration is needed. `GET /api/v1/public/menus` returns absolute image URLs, or empty strings for missing images/descriptions. Admin reads and writes use relative uploaded image paths. Array order is preserved for frontend card numbering. Login trims the username on both client and server; password remains unchanged.
