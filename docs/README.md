@@ -11,3 +11,13 @@ Only public website content endpoints will appear here. Health and admin endpoin
 ```
 
 News entries are sorted newest first; same-date entries appear newest-added first (assuming editor append order). Unsaved hero is `null`; unsaved news is `{ "items": [] }`. Home page Latest News remains separate. No admin endpoints are part of the public Swagger specification.
+
+### Global footer (V7)
+
+`GET /api/v1/public/footer` returns all four footer sections for every public page. No parameters are required.
+
+```json
+{"data":{"branding":{"logo":"http://localhost:4000/uploads/logo.png","description":"Company description"},"linkGroups":{"items":[{"heading":"Company","links":[{"name":"About us","url":"/about-us"}]}]},"socialMedia":{"heading":"Follow Us","items":[{"name":"Facebook","icon":"http://localhost:4000/uploads/facebook.png","url":"https://example.com/facebook"}]},"copyright":{"text":"© 2026 Al Tasnim Gulf Ltd. All rights reserved."}}}
+```
+
+Example URLs are illustrative. Link groups, nested links and social items retain saved order. Images use absolute public URLs. Unsaved branding, socialMedia and copyright return null; linkGroups returns `{ "items": [] }`. Use the same shared footer component on every React page. See Swagger for the complete schema.

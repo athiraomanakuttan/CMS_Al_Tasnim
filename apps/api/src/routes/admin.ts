@@ -1,3 +1,4 @@
+import {footerAdmin} from '../modules/footer/footer.routes.js';
 import {newsAdmin} from '../modules/news/news.routes.js';
 import { serviceAdmin } from '../modules/service/service.routes.js';
 import { contactAdmin } from '../modules/contact/contact.routes.js';
@@ -14,3 +15,5 @@ adminRouter.use('/contact',contactAdmin);
 adminRouter.use('/services',serviceAdmin);
 
 adminRouter.use('/news',newsAdmin);
+
+adminRouter.use('/footer',footerAdmin);
