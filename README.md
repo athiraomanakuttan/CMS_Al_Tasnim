@@ -55,3 +55,6 @@ All `/api/v1/admin/*` content routes and uploads require authentication. Auth en
 
 ## V9 — Submenu cards
 Each submenu now accepts optional `description` and `image` fields in addition to required `name` and `url`. Use the existing authenticated image uploader (10 MiB maximum; PNG, JPEG, WebP, GIF). Existing records remain valid; no migration is needed. `GET /api/v1/public/menus` returns absolute image URLs, or empty strings for missing images/descriptions. Admin reads and writes use relative uploaded image paths. Array order is preserved for frontend card numbering. Login trims the username on both client and server; password remains unchanged.
+
+## V10
+Cloudinary original-image uploads and single-service production setup: see [deployment guide](docs/deployment.md).

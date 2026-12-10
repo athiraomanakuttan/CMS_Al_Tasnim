@@ -8,7 +8,8 @@
     "dev": "concurrently -n cms,api \"npm run dev -w @al-tasnim/cms\" \"npm run dev -w @al-tasnim/api\"",
     "build": "npm run build --workspaces",
     "dev:cms": "npm run dev -w @al-tasnim/cms",
-    "dev:api": "npm run dev -w @al-tasnim/api"
+    "dev:api": "npm run dev -w @al-tasnim/api",
+    "start": "npm run start -w @al-tasnim/api"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
