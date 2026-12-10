@@ -63,3 +63,6 @@ Cloudinary original-image uploads and single-service production setup: see [depl
 Each Home banner now has an optional description (up to 20,000 characters) between its title and image. Both existing links are retained. Existing banner records without a description return an empty string in admin and public reads; no database migration is necessary.
 
 All four service pages now have an independent Hero section (image, heading and subheading, all required). Existing What We Do and Our Capabilities sections and sorting are unchanged. GET `/api/v1/public/services/{slug}` includes `hero`, which is null until saved. The shared Cloudinary uploader and 10 MiB image limit remain unchanged. Swagger `/docs` reflects the additive API fields.
+
+### V12 — Collapsible repeatable content
+Existing repeatable entries start collapsed; new entries open automatically. Each group has Expand all / Collapse all, with titles derived from entry content. Nested editors remain mounted while collapsed; removing a row preserves sibling identity. Native invalid fields open ancestor cards, and failed section saves reveal cards for inspection. Menu listing and submenu editing use the same card component. No API or database changes.

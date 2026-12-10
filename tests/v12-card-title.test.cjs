@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const ts=require('typescript');
+const src=fs.readFileSync('apps/cms/src/components/CollapsibleCard.tsx','utf8');
+const code=src.slice(src.indexOf('export function entryTitle'),src.indexOf('export function CardControls')).replace('export function','function');
+const js=ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+const title=new Function(js+';return entryTitle;')();
+assert.equal(title({number:1,heading:'Safe operations'},'Card',0),'01 — Safe operations');
+assert.equal(title({date:'2006-12-13',heading:'News'},'News',0),'Dec 13, 2006 — News');
+assert.equal(title({title:'Banner title'},'Banner',0),'Banner title');
+assert.equal(title({name:'Facebook'},'Social media',0),'Facebook');
+assert.equal(title({label:'General enquiry'},'Option',0),'General enquiry');
+assert.equal(title({heading:''},'Card',2),'Card 3');
+console.log('6 card title assertions passed');
