@@ -58,3 +58,8 @@ Each submenu now accepts optional `description` and `image` fields in addition t
 
 ## V10
 Cloudinary original-image uploads and single-service production setup: see [deployment guide](docs/deployment.md).
+
+## V11 — Home banner descriptions and service heroes
+Each Home banner now has an optional description (up to 20,000 characters) between its title and image. Both existing links are retained. Existing banner records without a description return an empty string in admin and public reads; no database migration is necessary.
+
+All four service pages now have an independent Hero section (image, heading and subheading, all required). Existing What We Do and Our Capabilities sections and sorting are unchanged. GET `/api/v1/public/services/{slug}` includes `hero`, which is null until saved. The shared Cloudinary uploader and 10 MiB image limit remain unchanged. Swagger `/docs` reflects the additive API fields.
