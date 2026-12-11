@@ -1,3 +1,4 @@
+import {aboutUsPublic} from '../modules/about-us/about-us.routes.js';
 import {footerPublic} from '../modules/footer/footer.routes.js';
 import {newsPublic} from '../modules/news/news.routes.js';
 import { servicePublic } from '../modules/service/service.routes.js';
@@ -15,3 +16,5 @@ publicRouter.use('/services',servicePublic);
 publicRouter.use('/news',newsPublic);
 
 publicRouter.use('/footer',footerPublic);
+
+publicRouter.use('/about-us',aboutUsPublic);

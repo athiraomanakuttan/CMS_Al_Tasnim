@@ -66,3 +66,6 @@ All four service pages now have an independent Hero section (image, heading and 
 
 ### V12 — Collapsible repeatable content
 Existing repeatable entries start collapsed; new entries open automatically. Each group has Expand all / Collapse all, with titles derived from entry content. Nested editors remain mounted while collapsed; removing a row preserves sibling identity. Native invalid fields open ancestor cards, and failed section saves reveal cards for inspection. Menu listing and submenu editing use the same card component. No API or database changes.
+
+### V13 — About Us
+Five independently saved sections: Hero (image, heading, subheading); Capabilities (main heading, title, description, image); Vision & Mission (two descriptions and exactly three images); Values (main heading and repeatable icon/heading/description cards); Why Us (main heading, subheading, repeatable icon/heading/description/highlight value/highlight description cards). Highlight values are strings, not numbers. All listed fields are required; card arrays may be empty and retain saved order (500 entries maximum per group). The shared collapsible editor, authenticated Cloudinary uploader and 10 MiB validation are reused. GET `/api/v1/public/about-us` returns all five sections, null until saved; documented in Swagger. No migration or content seeding required.

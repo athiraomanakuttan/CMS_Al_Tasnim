@@ -1,3 +1,4 @@
+import {aboutUsAdmin} from '../modules/about-us/about-us.routes.js';
 import {authRouter,checkAdminOrigin,requireAdmin} from '../modules/auth/auth.js';
 import {footerAdmin} from '../modules/footer/footer.routes.js';
 import {newsAdmin} from '../modules/news/news.routes.js';
@@ -19,3 +20,5 @@ adminRouter.use('/services',serviceAdmin);
 adminRouter.use('/news',newsAdmin);
 
 adminRouter.use('/footer',footerAdmin);
+
+adminRouter.use('/about-us',aboutUsAdmin);
