@@ -11,4 +11,6 @@ assert.equal(title({title:'Banner title'},'Banner',0),'Banner title');
 assert.equal(title({name:'Facebook'},'Social media',0),'Facebook');
 assert.equal(title({label:'General enquiry'},'Option',0),'General enquiry');
 assert.equal(title({heading:''},'Card',2),'Card 3');
-console.log('6 card title assertions passed');
+assert.equal(title({tabName:'OMCO Block 4'},'Project tab',0),'OMCO Block 4');
+assert.equal(title({highlightValue:'1 Mtpa'},'Highlight',0),'1 Mtpa');
+console.log('8 card title assertions passed');

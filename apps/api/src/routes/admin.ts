@@ -1,3 +1,4 @@
+import {projectsAdmin} from '../modules/projects/projects.routes.js';
 import {aboutUsAdmin} from '../modules/about-us/about-us.routes.js';
 import {authRouter,checkAdminOrigin,requireAdmin} from '../modules/auth/auth.js';
 import {footerAdmin} from '../modules/footer/footer.routes.js';
@@ -22,3 +23,5 @@ adminRouter.use('/news',newsAdmin);
 adminRouter.use('/footer',footerAdmin);
 
 adminRouter.use('/about-us',aboutUsAdmin);
+
+adminRouter.use('/projects',projectsAdmin);
