@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const source = fs.readFileSync(path.join(__dirname,'../apps/api/src/utils/cors-origins.ts'),'utf8');
+const mod = {exports:{}};
+new Function('exports', ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(mod.exports);
+const {getAllowedOrigins} = mod.exports;
+assert.deepEqual(getAllowedOrigins(),['http://localhost:5173','http://localhost:3000']);
+assert.deepEqual(getAllowedOrigins('http://localhost:5173','http://localhost:3000,http://localhost:5174'),['http://localhost:5173','http://localhost:3000','http://localhost:5174']);
+const origins=getAllowedOrigins('http://localhost:5173',' http://localhost:3000, http://localhost:5174/ , ,http://localhost:5174');
+assert.deepEqual(origins,['http://localhost:5173','http://localhost:3000','http://localhost:5174']);
+assert.equal(origins.includes('http://localhost:5174'),true);
+assert.equal(origins.includes('http://localhost:5175'),false);
+assert.equal(origins.includes('*'),false);
+assert.deepEqual(getAllowedOrigins('https://cms.example','https://www.example/,https://staging.example'),['https://cms.example','https://www.example','https://staging.example']);
+assert.deepEqual(getAllowedOrigins('https://cms.example',''),['https://cms.example']);
+console.log('V15 CORS origin parsing: 8 assertions passed');
