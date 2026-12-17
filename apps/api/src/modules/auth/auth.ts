@@ -1,3 +1,4 @@
+import {isAdminOriginAllowed} from '../../utils/cors-origins.js';
 import mongoose from 'mongoose';
 import {Router,type Request,type Response,type RequestHandler} from 'express';
 import {hashPassword,verifyPassword,validPassword,newToken,tokenHash} from './crypto.js';
@@ -9,7 +10,7 @@ export async function ensureAdmin(){if(await Admin.exists({_id:ID}))return;const
 function session(req:Request){const value=req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);return value&&/^[a-f0-9]{64}$/.test(value)?tokenHash(value):null;}
 async function account(req:Request){const hash=session(req);return hash?Admin.findOne({_id:ID,sessionHash:hash,expiresAt:{$gt:new Date()}}):null;}
 export const requireAdmin:RequestHandler=async(req,res,next)=>{if(!await account(req)){res.status(401).json({message:'Please sign in'});return;}next();};
-export const checkAdminOrigin:RequestHandler=(req,res,next)=>{res.setHeader('Cache-Control','no-store');if(!['GET','HEAD','OPTIONS'].includes(req.method)&&req.get('origin')!==(process.env.CMS_ORIGIN||'http://localhost:5173')){res.status(403).json({message:'Invalid request origin'});return;}next();};
+export const checkAdminOrigin:RequestHandler=(req,res,next)=>{res.setHeader('Cache-Control','no-store');if(!['GET','HEAD','OPTIONS'].includes(req.method)&&!isAdminOriginAllowed(req.get('origin'),process.env.CMS_ORIGIN)){res.status(403).json({message:'Invalid request origin'});return;}next();};
 // Single account: global throttling protects it even when clients use different IP addresses.
 const attempts:Record<string,{count:number;until:number}>={};
 function throttle(key:string):RequestHandler{return (_req,res,next)=>{const now=Date.now();let entry=attempts[key];if(!entry||entry.until<=now)entry=attempts[key]={count:0,until:now+15*60*1000};if(entry.count>=10){res.setHeader('Retry-After',String(Math.ceil((entry.until-now)/1000)));res.status(429).json({message:'Too many attempts. Try again in 15 minutes.'});return;}entry.count++;next();};}

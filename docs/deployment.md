@@ -24,4 +24,4 @@ Do not set PORT; Render provides it. Configure MongoDB network access for the ho
 ## Verification
 After deploy check /health, /docs, login, page refresh, upload/save/reload, public API image URL, logout, and public website CORS. GoDaddy migration requires Node 22+ hosting, HTTPS, build/start support and updated origins. No persistent Render disk required for new Cloudinary uploads. Never delete existing local files until all referenced images have been migrated.
 
-For multiple public websites or staging origins, set `PUBLIC_SITE_ORIGIN=https://your-public-website.example,https://staging.example`. Keep `CMS_ORIGIN` a single exact origin. Restart/redeploy after changes.
+For multiple public websites or staging origins, set `PUBLIC_SITE_ORIGIN=https://your-public-website.example,https://staging.example`. `CMS_ORIGIN` can also contain multiple comma-separated trusted CMS origins. Public-only origins do not authorize admin writes. Restart/redeploy after changes.
