@@ -1,3 +1,4 @@
+import {seoAdmin} from '../modules/seo/seo.routes.js';
 import {capabilitiesAdmin} from '../modules/capabilities/capabilities.routes.js';
 import {projectsAdmin} from '../modules/projects/projects.routes.js';
 import {aboutUsAdmin} from '../modules/about-us/about-us.routes.js';
@@ -28,3 +29,5 @@ adminRouter.use('/about-us',aboutUsAdmin);
 adminRouter.use('/projects',projectsAdmin);
 
 adminRouter.use('/capabilities',capabilitiesAdmin);
+
+adminRouter.use('/seo',seoAdmin);

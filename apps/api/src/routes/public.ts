@@ -1,3 +1,4 @@
+import {seoPublic} from '../modules/seo/seo.routes.js';
 import {capabilitiesPublic} from '../modules/capabilities/capabilities.routes.js';
 import {projectsPublic} from '../modules/projects/projects.routes.js';
 import {aboutUsPublic} from '../modules/about-us/about-us.routes.js';
@@ -24,3 +25,5 @@ publicRouter.use('/about-us',aboutUsPublic);
 publicRouter.use('/projects',projectsPublic);
 
 publicRouter.use('/capabilities',capabilitiesPublic);
+
+publicRouter.use('/seo',seoPublic);

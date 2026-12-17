@@ -80,3 +80,9 @@ Five independently saved sections: Hero, Mining Infrastructure, Our Project Deve
 Five independent sections at `/api/v1/public/capabilities`: hero, integratedCapabilities, projectSupport, resources, operationalCapacity. Integrated cards sort numerically; other lists preserve saved order. Nested list items use `{text}`. Unsaved sections return null. Optional capacity fields return empty strings. Existing 500-entry group and 1 MB section request limits apply.
 
 `CMS_ORIGIN=http://localhost:5173,http://localhost:5174` supports both CMS origins. Public-only origins do not authorize admin writes. Keep the CMS allowlist restricted to trusted CMS deployments. Restart after changes.
+
+## V17 — Banner And Meta Tags
+
+A dedicated CMS menu lists the ten implemented website pages (Home, About Us, Services 1–4, Capabilities, Projects, News, Contact Us). Search and Edit open individual metadata forms. Existing banners remain in their original page content editors, accessible via the edit-page link. Footer and navigation are shared components, not standalone SEO pages; Our Portfolio can be registered when implemented.
+
+Public GET `/api/v1/public/seo/:slug` returns `{data:{slug,title,keywords,description,otherMetaTags}}`. Slugs: `home`, `about-us`, `service-1` through `service-4`, `capabilities`, `projects`, `news`, `contact`. Empty metadata is returned for known unsaved pages; unknown slugs return 404. The frontend must apply the metadata to the document head (prefer server-rendered/prerendered metadata for search and social crawlers). Use DOM attributes or framework metadata APIs, never `innerHTML`. Other meta tags are structured `name`/`property` + key + content; executable scripts and raw markup are intentionally unsupported. Analytics scripts should be configured separately in trusted frontend code. Existing page APIs are unchanged.
